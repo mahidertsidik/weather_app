@@ -1,0 +1,17 @@
+.app{
+  text-align:center;
+  padding:20px;
+}
+
+.search{
+  margin:20px;
+}
+
+.weather-card{
+  padding:20px;
+  border-radius:15px;
+  width:300px;
+  margin:auto;
+  background:rgba(255,255,255,0.2);
+  backdrop-filter:blur(10px);
+}

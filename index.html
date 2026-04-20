@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherPro | Professional Forecast</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body class="mood-clear">
+    <canvas id="canvas3d"></canvas>
+    <div class="background-overlay"></div>
+    
+    <div class="app-container">
+        <!-- Header / Search -->
+        <header class="glass-nav">
+            <div class="logo">
+                <span class="logo-icon">🌦</span>
+                <h1>WeatherPro</h1>
+            </div>
+            
+            <div class="search-wrapper">
+                <div class="search-bar">
+                    <input type="text" id="cityInput" placeholder="Search city..." autocomplete="off">
+                    <button id="searchBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </div>
+                <div id="searchSuggestions" class="suggestions-dropdown hidden"></div>
+            </div>
+ 
+            <div class="nav-actions">
+                <button id="unitToggle" class="glass-btn">°C</button>
+                <button id="locationBtn" class="glass-btn" title="Current Location">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                </button>
+                <button id="themeBtn" class="glass-btn">
+                    <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            <!-- Hero Weather Card -->
+            <section class="current-weather glass-panel">
+                <div class="main-info">
+                    <div class="location-time">
+                        <h2 id="cityName">London</h2>
+                        <p id="currentDate">Saturday, 18 April</p>
+                    </div>
+                    <div class="temp-container">
+                        <h1 id="temp">24°</h1>
+                        <div class="temp-meta">
+                            <span id="desc">Partly Cloudy</span>
+                            <span id="tempRange">H: 26° L: 18°</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="weather-icon-large">
+                    <img id="weatherIcon" src="https://openweathermap.org/img/wn/02d@4x.png" alt="Weather Icon">
+                </div>
+            </section>
+
+            <!-- Map Section (New Premium Map) -->
+            <section class="map-section glass-panel">
+                <div class="detail-header">
+                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                   <span>INTERACTIVE RADAR</span>
+                </div>
+                <div id="weatherMap"></div>
+            </section>
+
+            <!-- Detail Grid (Right Sidebar in Desktop) -->
+            <aside class="details-grid">
+                <!-- Air Quality Card (Premium Addition) -->
+                <div class="detail-card glass-panel aqi-card">
+                    <div class="detail-header">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                        <span>AIR QUALITY</span>
+                    </div>
+                    <h4 id="aqiValue">Good</h4>
+                    <p id="aqiDesc">AQI is 24, which is excellent.</p>
+                </div>
+
+                <div class="detail-card glass-panel">
+                    <div class="detail-header">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                        <span>FEELS LIKE</span>
+                    </div>
+                    <h4 id="feelsLike">22°</h4>
+                    <p id="feelsLikeMsg">Similar to actual temp.</p>
+                </div>
+
+                <div class="detail-card glass-panel">
+                    <div class="detail-header">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        <span>HUMIDITY</span>
+                    </div>
+                    <h4 id="humidity">45%</h4>
+                    <p id="humidityMsg">Dew point is 12° right now.</p>
+                </div>
+
+                <div class="detail-card glass-panel">
+                    <div class="detail-header">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
+                        <span>WIND</span>
+                    </div>
+                    <h4 id="windSpeed">12 km/h</h4>
+                    <p id="windDir">Direction: NE</p>
+                </div>
+
+                <div class="detail-card glass-panel">
+                    <div class="detail-header">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                        <span>SUNRISE</span>
+                    </div>
+                    <h4 id="sunrise">06:12 AM</h4>
+                    <p id="sunset">Sunset: 07:45 PM</p>
+                </div>
+            </aside>
+
+            <!-- Hourly Forecast -->
+            <section class="hourly-forecast glass-panel">
+                <h3>Hourly Forecast</h3>
+                <div id="hourlyContainer" class="scroll-x">
+                    <!-- Hourly items injected here -->
+                </div>
+            </section>
+
+            <!-- 7-Day Forecast -->
+            <section class="daily-forecast glass-panel">
+                <h3>7-Day Forecast</h3>
+                <div id="forecastContainer" class="forecast-list">
+                    <!-- Daily items injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification / Error Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="config/config.js"></script>
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="js/api.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/background.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
